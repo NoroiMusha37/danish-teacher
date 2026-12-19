@@ -9,3 +9,7 @@ add short description of acquired knowledge here in bulleted list:
 - After work is done in worktrees - merge worktree branch into main locally (`git merge`); do NOT push worktree branches to remote; Delete worktree after successful merge;
 - If needed DTO model - create pydantic schema in separate schemas.py file related to working module
 - Never add anything to `__init__.py`. Use full-path imports.
+- Dependencies are managed with `uv` (`uv add <pkg>`); run code with `uv run`.
+- Scraped data (sprogdansk.dk etc.) goes to git-ignored `data/`; it is for private use and never committed. Scrape at 1 request/s.
+- sprogdansk.dk audio files end in `.mp3` but are WAV (RIFF header).
+- Word TTS voice: `da-DK-ChristelNeural` via `edge-tts` (fallback: Azure free tier, same voice). TTS only for words sprogdansk has no recording for.
