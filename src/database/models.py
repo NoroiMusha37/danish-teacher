@@ -1,0 +1,62 @@
+from sqlalchemy import Enum, ForeignKey, Text
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+
+class Base(DeclarativeBase):
+    type_annotation_map = {str: Text}
+
+
+PartOfSpeech = Enum(
+    "navneord",
+    "udsagnsord",
+    "tillægsord",
+    "biord",
+    "stedord",
+    "talord",
+    "forholdsord",
+    "bindeord",
+    "udråbsord",
+    name="part_of_speech",
+)
+
+
+class Word(Base):
+    __tablename__ = "words"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    slug: Mapped[str] = mapped_column(unique=True)
+    word: Mapped[str]
+    part_of_speech: Mapped[str] = mapped_column(PartOfSpeech)
+    ipa: Mapped[str | None]
+    ukrainian: Mapped[str]
+    audio: Mapped[str | None]
+
+
+class Example(Base):
+    __tablename__ = "examples"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    word_id: Mapped[int] = mapped_column(ForeignKey("words.id", ondelete="CASCADE"), index=True)
+    danish: Mapped[str]
+    ukrainian: Mapped[str]
+    audio: Mapped[str | None]
+
+
+class Topic(Base):
+    __tablename__ = "topics"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    slug: Mapped[str] = mapped_column(unique=True)
+    name: Mapped[str]
+    section: Mapped[str]
+
+
+class WordTopic(Base):
+    __tablename__ = "word_topics"
+
+    word_id: Mapped[int] = mapped_column(
+        ForeignKey("words.id", ondelete="CASCADE"), primary_key=True
+    )
+    topic_id: Mapped[int] = mapped_column(
+        ForeignKey("topics.id", ondelete="CASCADE"), primary_key=True, index=True
+    )

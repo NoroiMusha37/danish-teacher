@@ -87,5 +87,8 @@ Root owns the rest:
 - `src/` — all code, one package; imports read `from src.config import settings`, scripts run as `uv run python -m src.<module>`
 - `src/config.py` — settings (pydantic-settings) read from `.env`
 - `src/logger.py` — `setup_logging(name)`, called once in a script's `main()`; logs to the console and `data/logs/<name>.log`. Use `logging`, never `print()`
-- `docker-compose.yml` — Postgres + pgvector; credentials come from `.env` (template: `.env.example`)
+- `docker-compose.yml` — Postgres + pgvector, and `migrate`, which runs the migrations on start and exits; credentials come from `.env` (template: `.env.example`)
+- `Dockerfile` — Python with our dependencies only; code is mounted by `docker-compose.yml`
+- `src/database/` — `models.py` holds all tables as SQLAlchemy classes; `session.py` has the only engine and `AsyncSessionLocal`, both async (`asyncpg`); `migrations/` is managed by Alembic. To change tables: edit `models.py`, run `uv run alembic revision --autogenerate -m "..."`, read the new file, then `uv run alembic upgrade head`
+- `docs/database.png` — diagram of the database tables; update it when the tables change
 - `data/` — git-ignored scraped and downloaded files; never committed
