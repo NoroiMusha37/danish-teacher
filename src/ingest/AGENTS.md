@@ -8,6 +8,7 @@ Download the source data for the Vocabulary dataset and, in later modules, clean
 
 - `sprogdansk.py` — downloads sprogdansk.dk data: the word list, all word pages, all topic pages, all recordings
 - `sprogdansk_parser.py` — reads the saved files into `Word`, `Example` and `Topic` objects; does not write anything
+- `sprogdansk_loader.py` — saves the parsed data to the database; adds only new words and topics, never changes saved ones. Run it only after the recordings are downloaded
 - `schemas.py` — pydantic schemas of the parsed data
 
 ## Local Contracts
@@ -16,6 +17,7 @@ Download the source data for the Vocabulary dataset and, in later modules, clean
 - Downloads are resumable: saved files are skipped; run again to get missed pages
 - sprogdansk.dk: one request at a time, 2 per second. Parallel downloads got HTTP 429
 - On a failure: log it, wait 30 seconds, go on
+- To get words added to the site later: delete `words-uk.json`, `topics.html` and `topics/`, then run the downloader and the loader again
 - sprogdansk.dk layout in `data/raw/sprogdansk/`:
   - `words-uk.json` — word, slug, part of speech, IPA, Ukrainian, recording link
   - `words/word-<slug>.html` — example sentences. Audio links are not next to the sentence; they are in the page's embedded data, in the same order as the sentences that have a play button

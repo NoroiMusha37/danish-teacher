@@ -1,5 +1,5 @@
 from sqlalchemy import Enum, ForeignKey, Text
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
 class Base(DeclarativeBase):
@@ -30,6 +30,10 @@ class Word(Base):
     ipa: Mapped[str | None]
     ukrainian: Mapped[str]
     audio: Mapped[str | None]
+
+    examples: Mapped[list["Example"]] = relationship(
+        cascade="all, delete-orphan", passive_deletes=True
+    )
 
 
 class Example(Base):
