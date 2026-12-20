@@ -6,7 +6,7 @@ Download the source data for the Vocabulary dataset and, in later modules, clean
 
 ## Ownership
 
-- `sprogdansk.py` — downloads raw sprogdansk.dk data: the word list, all word pages, all topic pages
+- `sprogdansk.py` — downloads sprogdansk.dk data: the word list, all word pages, all topic pages, all recordings
 
 ## Local Contracts
 
@@ -18,6 +18,8 @@ Download the source data for the Vocabulary dataset and, in later modules, clean
   - `words-uk.json` — word, slug, part of speech, IPA, Ukrainian, recording link
   - `words/word-<slug>.html` — example sentences. Audio links are not next to the sentence; they are in the page's embedded data, in the same order as the sentences that have a play button
   - `topics.html`, `topics/<topic>_page-<n>.html` — topic list and the words of each topic (100 per page)
+- `data/audio/<name>.mp3` — recordings under the site's own names. Some links on the pages are dead (HTTP 404)
+- Join the pieces of embedded page data (`DATA_BREAK`) before searching it; the cuts fall in the middle of links
 - Example labels vary (`Eksempel 1`, `Ental bestemt`, `Grundform (en)`); find examples by the `examples-heading` section, not by label
 
 ## Work Guidance

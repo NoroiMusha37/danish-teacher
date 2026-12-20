@@ -1,4 +1,4 @@
-"""Download raw data from sprogdansk.dk into data/raw/sprogdansk/
+"""Download pages from sprogdansk.dk into data/raw/sprogdansk/ and recordings into data/audio/
 
 Saved files are skipped, so run it again to continue or to get missed pages.
 
@@ -20,9 +20,12 @@ logger = logging.getLogger(__name__)
 
 BASE_URL = "https://sprogdansk.dk"
 RAW_DIR = settings.data_dir / "raw" / "sprogdansk"
+AUDIO_DIR = settings.data_dir / "audio"
 PAUSE_SECONDS = 0.3  # with the request itself, about 2 pages per second
 FAILURE_WAIT_SECONDS = 30
 TOPIC_PAGE_SIZE = 100
+# Pages carry their data in several pieces; this is what stands between two pieces
+DATA_BREAK = re.compile(r'"\]\)</script><script[^>]*>self\.__next_f\.push\(\[1,"')
 
 
 class SprogdanskDownloader:
@@ -48,6 +51,29 @@ class SprogdanskDownloader:
             self._load_or_download(f"/uk/word/{slug}/", RAW_DIR / "words" / f"word-{slug}.html")
             if count % 100 == 0 or count == len(slugs):
                 logger.info("words: %d of %d", count, len(slugs))
+
+    def download_audio(self) -> None:
+        links = self._find_audio_links()
+        logger.info("audio: %d recordings found", len(links))
+        for count, link in enumerate(links, start=1):
+            target = AUDIO_DIR / link.removeprefix("/audio/")
+            if not target.exists():
+                response = self._request(link)
+                if response is not None:
+                    self._save(target, response.content)
+            if count % 100 == 0 or count == len(links):
+                logger.info("audio: %d of %d", count, len(links))
+
+    @staticmethod
+    def _find_audio_links() -> list[str]:
+        """Collect recordings of words and example sentences from the saved files"""
+        words = json.loads((RAW_DIR / "words-uk.json").read_text(encoding="utf-8"))
+        links = {word["audio"] for word in words if word.get("audio")}
+        for page in (RAW_DIR / "words").glob("*.html"):
+            # Link can be cut in half
+            data = DATA_BREAK.sub("", page.read_text(encoding="utf-8"))
+            links.update(re.findall(r'\\"audioUrl\\":\\"([^"\\]+)', data))
+        return sorted(links)
 
     def _download_topic(self, topic: str) -> None:
         path = f"/uk/topics/{topic}/"
@@ -95,6 +121,7 @@ def main() -> None:
         downloader = SprogdanskDownloader(client)
         downloader.download_topics()
         downloader.download_words()
+        downloader.download_audio()
     logger.info("Finished")
 
 
