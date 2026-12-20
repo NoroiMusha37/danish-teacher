@@ -3,6 +3,7 @@ name = "danish-teacher"
 version = "0.1.0"
 requires-python = ">=3.11"
 dependencies = [
+    "beautifulsoup4>=4.15.0",
     "edge-tts>=7.4.2",
     "httpx>=0.29.0",
     "pgvector>=0.5.1",

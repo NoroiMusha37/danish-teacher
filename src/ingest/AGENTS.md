@@ -7,6 +7,8 @@ Download the source data for the Vocabulary dataset and, in later modules, clean
 ## Ownership
 
 - `sprogdansk.py` — downloads sprogdansk.dk data: the word list, all word pages, all topic pages, all recordings
+- `sprogdansk_parser.py` — reads the saved files into `Word`, `Example` and `Topic` objects; does not write anything
+- `schemas.py` — pydantic schemas of the parsed data
 
 ## Local Contracts
 
