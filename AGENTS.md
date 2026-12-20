@@ -80,10 +80,12 @@ When the user requests a durable behavior change, record it here or in the relev
 
 ## Child DOX Index
 
-No child AGENTS.md yet. Root owns everything:
+- `src/ingest/AGENTS.md` — one file per data source (sprogdansk.dk, COR, frequency lists, DanNet, vectors, TTS)
+
+Root owns the rest:
 
 - `src/` — all code, one package; imports read `from src.config import settings`, scripts run as `uv run python -m src.<module>`
 - `src/config.py` — settings (pydantic-settings) read from `.env`
-- `src/ingest/` — one file per data source (sprogdansk.dk, COR, frequency lists, DanNet, vectors, TTS). Gets its own AGENTS.md once it holds code
+- `src/logger.py` — `setup_logging(name)`, called once in a script's `main()`; logs to the console and `data/logs/<name>.log`. Use `logging`, never `print()`
 - `docker-compose.yml` — Postgres + pgvector; credentials come from `.env` (template: `.env.example`)
 - `data/` — git-ignored scraped and downloaded files; never committed
