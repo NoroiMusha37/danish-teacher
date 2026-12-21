@@ -1,3 +1,4 @@
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import Enum, ForeignKey, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
@@ -40,6 +41,8 @@ class Word(Base):
     dsl_zipf: Mapped[float | None]
     subtitle_zipf: Mapped[float | None]
     wordfreq_zipf: Mapped[float | None]
+    # Meaning as 500 numbers from DSL word2vec; close vectors mean close meanings
+    vector: Mapped[list[float] | None] = mapped_column(Vector(500))
 
     examples: Mapped[list["Example"]] = relationship(
         cascade="all, delete-orphan", passive_deletes=True
