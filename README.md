@@ -47,12 +47,36 @@ A web app for learning Danish. It combines vocabulary flashcards with a smart ch
 
 ## Data sources
 
-- Vocabulary: https://sprogdansk.dk/uk/topics/
+- Vocabulary: [sprogdansk.dk](https://sprogdansk.dk/uk/topics/) — words, Ukrainian translations, examples, topics and recordings.
+- Missing audio: the voice `da-DK-ChristelNeural`, generated with [edge-tts](https://pypi.org/project/edge-tts).
+- Word ids and forms: [COR and COR.EXT](https://ordregister.dk) (Danish word register).
+- Word frequency, three lists: [DSL base-word frequencies](https://korpus.dsl.dk/resources/details/freq-lemmas.html), [OpenSubtitles 2018 via FrequencyWords](https://github.com/hermitdave/FrequencyWords), and the [wordfreq](https://pypi.org/project/wordfreq) library.
+- Relations between words (broader word, part, topic area, same meaning): [DanNet](https://github.com/kuhumcst/DanNet).
+- Close meaning: [DSL word2vec](https://korpus.dsl.dk/resources/details/word2vec.html).
 - Grammar: https://elon.io/grammar/danish (Guided Paths)
-- Word frequency, options: [wordfreq](https://pypi.org/project/wordfreq) Python library, [Leipzig Corpora Collection](https://wortschatz.uni-leipzig.de/en/download) word lists (check license), [Danish Gigaword word frequencies](https://huggingface.co/datasets/chcaa/dagw-word-frequencies).
-- Word grammar tags, options to research: [COR](https://ordregister.dk) (official register: part of speech and inflections), Wiktionary data via [kaikki.org](https://kaikki.org/dictionary/rawdata.html), spaCy Danish model, or tagging by the model.
 
 The app is private. Scraped content is used for personal learning only.
+
+## Building the vocabulary dataset
+
+You need Docker Desktop and [uv](https://docs.astral.sh/uv/). Every step can be run again: downloads skip saved files, and the loaders in steps 5 and 7 rebuild their data.
+
+1. Copy `.env.example` to `.env` and set your own password in `POSTGRES_PASSWORD` and `DATABASE_URL`.
+2. Start the database and create the tables: `docker compose up -d`. The `migrate` service applies the migrations and exits.
+3. Install the dependencies: `uv sync`.
+4. Download from sprogdansk.dk and prepare the audio, one command at a time:
+   1. `uv run python -m src.ingest.sprogdansk` — pages and recordings into `data/` (several hours; the site allows 2 requests per second).
+   2. `uv run python -m src.ingest.mp3_converter` — the recordings are WAV files named `.mp3`; this turns them into real mp3.
+   3. `uv run python -m src.ingest.sprogdansk_loader` — words, examples and topics into the database. Run it only after step 4.1 has finished.
+5. Generate the missing audio: `uv run python -m src.ingest.christel`. Microsoft sometimes refuses requests for a while; run it again until the log says `0 rows still without audio`.
+6. Download the other sources: `uv run python -m src.ingest.sources` (about 3 GB, mostly the word vectors).
+7. Add the recommender data, each takes seconds:
+   1. `uv run python -m src.ingest.frequency_loader` — COR ids and the three frequencies.
+   2. `uv run python -m src.ingest.phrase_linker` — which words each phrase is made of.
+   3. `uv run python -m src.ingest.dannet_linker` — relations between words.
+   4. `uv run python -m src.ingest.vector_loader` — word vectors.
+
+The tables are shown in `docs/database.png`.
 
 ## Roadmap
 
@@ -63,4 +87,4 @@ The app is private. Scraped content is used for personal learning only.
 
 ## Status
 
-Planning stage. No code yet.
+Vocabulary dataset done (see Building the vocabulary dataset). The app itself is not started.

@@ -31,7 +31,7 @@ Download the source data for the Vocabulary dataset and, in later modules, clean
   - `topics.html`, `topics/<topic>_page-<n>.html` — topic list and the words of each topic (100 per page)
 - `data/audio/<name>.mp3` — recordings under the site's own names. Some links on the pages are dead (HTTP 404)
 - `data/audio/christel/<md5 of the text>.mp3` — generated audio; the same text always gets the same file, so it survives a database rebuild
-- Order after a download: `mp3_converter`, `sprogdansk_loader`, `christel`. The loader leaves out recordings that are not on disk, and never fills them in later
+- Full run order: `sprogdansk`, `mp3_converter`, `sprogdansk_loader`, `christel`, `sources`, then `frequency_loader`, `phrase_linker`, `dannet_linker`, `vector_loader` (step by step in the root README). The loader leaves out recordings that are not on disk, and never fills them in later
 - `data/raw/cor/` — `cor1.5.1.0.tsv` (COR: id, base word, homograph note, tag, form, norm) and `corext1.0.tsv` (COR.EXT: same idea, form in column 8). Only 169 base words are in both
 - `data/raw/frequency/dsl/` — two variants of the top 30,000 base words, with (`in`) and without (`ex`) names and numbers; same value for a word in both. Match by part of speech + word
 - `data/raw/frequency/subtitles/da_full.txt` — `word count`, lowercase, 88.6 million words in total
