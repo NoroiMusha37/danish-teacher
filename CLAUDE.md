@@ -11,5 +11,5 @@ add short description of acquired knowledge here in bulleted list:
 - Never add anything to `__init__.py`. Use full-path imports.
 - Dependencies are managed with `uv` (`uv add <pkg>`); run code with `uv run`.
 - Scraped data (sprogdansk.dk etc.) goes to git-ignored `data/`; it is for private use and never committed. Scrape sprogdansk.dk one request at a time, 2 per second (faster gets HTTP 429).
-- sprogdansk.dk audio files end in `.mp3` but are WAV (RIFF header).
+- sprogdansk.dk audio files end in `.mp3` but are WAV (RIFF header); `src/ingest/mp3_converter.py` turns them into real mp3 (48 kbps, no audible difference to the user).
 - Word TTS voice: `da-DK-ChristelNeural` via `edge-tts` (fallback: Azure free tier, same voice). TTS only for words sprogdansk has no recording for.
