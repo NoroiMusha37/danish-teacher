@@ -30,6 +30,12 @@ class Word(Base):
     ipa: Mapped[str | None]
     ukrainian: Mapped[str]
     audio: Mapped[str | None]
+    # Id of the base word in COR or COR.EXT, e.g. COR.41457 or COR.EXT.138379
+    cor_id: Mapped[str | None]
+    # Frequencies on the Zipf scale
+    dsl_zipf: Mapped[float | None]
+    subtitle_zipf: Mapped[float | None]
+    wordfreq_zipf: Mapped[float | None]
 
     examples: Mapped[list["Example"]] = relationship(
         cascade="all, delete-orphan", passive_deletes=True

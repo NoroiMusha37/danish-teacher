@@ -11,6 +11,8 @@ Download the source data for the Vocabulary dataset and, in later modules, clean
 - `sprogdansk_loader.py` — saves the parsed data to the database; adds only new words and topics, never changes saved ones. Run it only after the recordings are downloaded
 - `mp3_converter.py` — converts downloaded recordings from WAV to real mp3 (48 kbps), under the same names; skips files that are already mp3
 - `christel.py` — generates audio with the voice `da-DK-ChristelNeural` (`edge-tts`) for words and examples with empty `audio`, 16 requests at once. First makes the files, then writes their names into the rows, so a stopped run loses nothing. Refused requests are retried by `edge-tts` itself (`max_retries`, `retry_delay`), waiting 1, 2, 4, 8, 16 min
+- `sources.py` — downloads COR, COR.EXT, the DSL frequency list and the full OpenSubtitles list into `data/raw/`; skips saved files. wordfreq needs no download, its data comes with the library
+- `frequency_loader.py` — fills `words.cor_id` and the three `*_zipf` columns; overwrites them on every run. Forms from COR are used only here, to add up frequencies, and are not stored. A word whose spelling has several entries (bog = book and beech) gets no id but the forms of all of them
 - `schemas.py` — pydantic schemas of the parsed data
 
 ## Local Contracts
@@ -27,6 +29,9 @@ Download the source data for the Vocabulary dataset and, in later modules, clean
 - `data/audio/<name>.mp3` — recordings under the site's own names. Some links on the pages are dead (HTTP 404)
 - `data/audio/christel/<md5 of the text>.mp3` — generated audio; the same text always gets the same file, so it survives a database rebuild
 - Order after a download: `mp3_converter`, `sprogdansk_loader`, `christel`. The loader leaves out recordings that are not on disk, and never fills them in later
+- `data/raw/cor/` — `cor1.5.1.0.tsv` (COR: id, base word, homograph note, tag, form, norm) and `corext1.0.tsv` (COR.EXT: same idea, form in column 8). Only 169 base words are in both
+- `data/raw/frequency/dsl/` — two variants of the top 30,000 base words, with (`in`) and without (`ex`) names and numbers; same value for a word in both. Match by part of speech + word
+- `data/raw/frequency/subtitles/da_full.txt` — `word count`, lowercase, 88.6 million words in total
 - Join the pieces of embedded page data (`DATA_BREAK`) before searching it; the cuts fall in the middle of links
 - Example labels vary (`Eksempel 1`, `Ental bestemt`, `Grundform (en)`); find examples by the `examples-heading` section, not by label
 
