@@ -11,9 +11,10 @@ Download the source data for the Vocabulary dataset and, in later modules, clean
 - `sprogdansk_loader.py` — saves the parsed data to the database; adds only new words and topics, never changes saved ones. Run it only after the recordings are downloaded
 - `mp3_converter.py` — converts downloaded recordings from WAV to real mp3 (48 kbps), under the same names; skips files that are already mp3
 - `christel.py` — generates audio with the voice `da-DK-ChristelNeural` (`edge-tts`) for words and examples with empty `audio`, 16 requests at once. First makes the files, then writes their names into the rows, so a stopped run loses nothing. Refused requests are retried by `edge-tts` itself (`max_retries`, `retry_delay`), waiting 1, 2, 4, 8, 16 min
-- `sources.py` — downloads COR, COR.EXT, the DSL frequency list and the full OpenSubtitles list into `data/raw/`; skips saved files. wordfreq needs no download, its data comes with the library
+- `sources.py` — downloads COR, COR.EXT, the DSL frequency list, the full OpenSubtitles list, DanNet and the DSL word vectors (2.8 GB) into `data/raw/`; skips saved files, saves in pieces and renames a file only when it is complete. wordfreq needs no download, its data comes with the library
 - `frequency_loader.py` — fills `words.cor_id` and the three `*_zipf` columns; overwrites them on every run. Forms from COR are used only here, to add up frequencies, and are not stored. A word whose spelling has several entries (bog = book and beech) gets no id but the forms of all of them
 - `phrase_linker.py` — fills `phrase_words`: each phrase linked to the words it is made of; rebuilds all links on every run. A word whose base form is the part wins over words that only have it as a form; for shared spellings, after `at` comes the verb, after `en`/`et` the noun; parts that stay unclear get no link (a rule "no en/et before = no noun" was wrong 15 of 30 times)
+- `dannet_linker.py` — fills `word_relations` from DanNet: broader word, part, topic area, and same meaning (stored both ways); rebuilds all on every run. Matched by spelling + part of speech; words with several DanNet entries are skipped. A DanNet entry can have several meanings and the links of all of them are kept, so some are from a rare meaning (et lån -> et bogstav, from "loanword"). In samples, topic area was the noisiest of the four; DanNet's agent, similar and used-for relations were too noisy and are not loaded
 - `schemas.py` — pydantic schemas of the parsed data
 
 ## Local Contracts
@@ -33,6 +34,8 @@ Download the source data for the Vocabulary dataset and, in later modules, clean
 - `data/raw/cor/` — `cor1.5.1.0.tsv` (COR: id, base word, homograph note, tag, form, norm) and `corext1.0.tsv` (COR.EXT: same idea, form in column 8). Only 169 base words are in both
 - `data/raw/frequency/dsl/` — two variants of the top 30,000 base words, with (`in`) and without (`ex`) names and numbers; same value for a word in both. Match by part of speech + word
 - `data/raw/frequency/subtitles/da_full.txt` — `word count`, lowercase, 88.6 million words in total
+- `data/raw/dannet/` — DanNet CSV (CC BY-SA 4.0): `words.csv` (id, spelling, part of speech), `senses.csv` (sense, synset = meaning, word id), `relations.csv` (synset, relation URL, synset). No COR ids in these files
+- `data/raw/vectors/` — DSL word2vec, word2vec C binary format: 1,389,669 lowercase written forms, 500 numbers each, most frequent first; no part of speech
 - Join the pieces of embedded page data (`DATA_BREAK`) before searching it; the cuts fall in the middle of links
 - Example labels vary (`Eksempel 1`, `Ental bestemt`, `Grundform (en)`); find examples by the `examples-heading` section, not by label
 

@@ -19,6 +19,10 @@ PartOfSpeech = Enum(
     name="part_of_speech",
 )
 
+# Relations from DanNet: broader word (spaghetti -> pasta), part (guitar -> krop),
+# same meaning (firma <-> virksomhed, stored both ways), topic area (lån -> økonomi)
+RelationType = Enum("broader", "part", "same_meaning", "topic", name="relation_type")
+
 
 class Word(Base):
     __tablename__ = "words"
@@ -83,3 +87,17 @@ class PhraseWord(Base):
     word_id: Mapped[int] = mapped_column(
         ForeignKey("words.id", ondelete="CASCADE"), primary_key=True, index=True
     )
+
+
+class WordRelation(Base):
+    """Relations between words from DanNet, e.g. spaghetti -> pasta"""
+
+    __tablename__ = "word_relations"
+
+    word_id: Mapped[int] = mapped_column(
+        ForeignKey("words.id", ondelete="CASCADE"), primary_key=True
+    )
+    related_id: Mapped[int] = mapped_column(
+        ForeignKey("words.id", ondelete="CASCADE"), primary_key=True, index=True
+    )
+    type: Mapped[str] = mapped_column(RelationType, primary_key=True)
