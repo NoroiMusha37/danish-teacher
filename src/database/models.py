@@ -70,3 +70,16 @@ class WordTopic(Base):
     topic_id: Mapped[int] = mapped_column(
         ForeignKey("topics.id", ondelete="CASCADE"), primary_key=True, index=True
     )
+
+
+class PhraseWord(Base):
+    """Words a phrase is made of, e.g. at tage toget -> at tage, et tog."""
+
+    __tablename__ = "phrase_words"
+
+    phrase_id: Mapped[int] = mapped_column(
+        ForeignKey("words.id", ondelete="CASCADE"), primary_key=True
+    )
+    word_id: Mapped[int] = mapped_column(
+        ForeignKey("words.id", ondelete="CASCADE"), primary_key=True, index=True
+    )
