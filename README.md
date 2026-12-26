@@ -71,7 +71,7 @@ You need Docker Desktop and [uv](https://docs.astral.sh/uv/). Every step can be 
 5. Generate the missing audio: `uv run python -m src.ingest.christel`. Microsoft sometimes refuses requests for a while; run it again until the log says `0 rows still without audio`.
 6. Download the other sources: `uv run python -m src.ingest.sources` (about 3 GB, mostly the word vectors).
 7. Add the recommender data, each takes seconds:
-   1. `uv run python -m src.ingest.frequency_loader` — COR ids and the three frequencies.
+   1. `uv run python -m src.ingest.frequency_loader` — COR ids, word forms and the three frequencies.
    2. `uv run python -m src.ingest.phrase_linker` — which words each phrase is made of.
    3. `uv run python -m src.ingest.dannet_linker` — relations between words.
    4. `uv run python -m src.ingest.vector_loader` — word vectors.

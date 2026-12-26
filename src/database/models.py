@@ -104,3 +104,14 @@ class WordRelation(Base):
         ForeignKey("words.id", ondelete="CASCADE"), primary_key=True, index=True
     )
     type: Mapped[str] = mapped_column(RelationType, primary_key=True)
+
+
+class WordForm(Base):
+    __tablename__ = "word_forms"
+
+    word_id: Mapped[int] = mapped_column(
+        ForeignKey("words.id", ondelete="CASCADE"), primary_key=True
+    )
+    # COR label, e.g. sb.fk.pl.best = noun, common gender, plural, definite
+    tag: Mapped[str] = mapped_column(primary_key=True)
+    form: Mapped[str] = mapped_column(primary_key=True)

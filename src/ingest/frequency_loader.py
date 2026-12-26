@@ -1,6 +1,6 @@
-"""Find each word in COR or COR.EXT and save its frequencies from three lists on the Zipf scale
+"""Find each word in COR or COR.EXT, save its forms and its frequencies on the Zipf scale
 
-Run src.ingest.sources first. Every run computes the four columns again from the files.
+Run src.ingest.sources first. Every run computes the four columns and all forms again.
 
     uv run python -m src.ingest.frequency_loader
 """
@@ -12,9 +12,9 @@ import re
 from collections import defaultdict
 
 import wordfreq
-from sqlalchemy import select
+from sqlalchemy import delete, insert, select
 
-from src.database.models import Word
+from src.database.models import Word, WordForm
 from src.database.session import AsyncSessionLocal, engine
 from src.ingest.sources import RAW_DIR
 from src.logger import setup_logging
@@ -60,7 +60,8 @@ class Cor:
     def __init__(self) -> None:
         # base word -> [(id, part of speech, gender of a noun or "")]
         self.entries: dict[str, list[tuple[str, str, str]]] = defaultdict(list)
-        self.forms: dict[str, set[str]] = defaultdict(set)
+        # id -> {(tag, form)}
+        self.forms: dict[str, set[tuple[str, str]]] = defaultdict(set)
         self._read("cor/cor1.5.1.0.tsv", base_word=1, tag=3, form=4)
         self._read("cor/corext1.0.tsv", base_word=1, tag=6, form=7)
 
@@ -73,7 +74,7 @@ class Cor:
                 parts = columns[tag].split(".")
                 gender = parts[1] if parts[0] == "sb" else ""
                 self.entries[columns[base_word]].append((cor_id, parts[0], gender))
-            self.forms[cor_id].add(columns[form])
+            self.forms[cor_id].add((columns[tag], columns[form]))
 
     def find(self, base_word: str, part_of_speech: str, article: str) -> list[str]:
         """Return the ids of the entries this word can be; several when the spelling is shared,
@@ -128,7 +129,9 @@ class FrequencyLists:
 
 async def load(cor: Cor, lists: FrequencyLists) -> None:
     async with AsyncSessionLocal.begin() as session:
+        await session.execute(delete(WordForm))
         words = (await session.execute(select(Word))).scalars().all()
+        rows = []
         for word in words:
             article = ARTICLE.match(word.word)
             base_word = ARTICLE.sub("", word.word)
@@ -137,14 +140,20 @@ async def load(cor: Cor, lists: FrequencyLists) -> None:
             ids = cor.find(base_word, word.part_of_speech, article[1] if article else "")
             # Only a single entry is certain; shared spellings still share their forms
             word.cor_id = ids[0] if len(ids) == 1 else None
-            # Both lists are lowercase; forms are only used here, to add up the frequencies
-            forms = set().union(*(cor.forms[cor_id] for cor_id in ids)) or {base_word}
-            forms = {form.lower() for form in forms}
+            if word.cor_id:
+                rows += [
+                    {"word_id": word.id, "tag": tag, "form": form}
+                    for tag, form in cor.forms[word.cor_id]
+                ]
+            forms = {form.lower() for cor_id in ids for _, form in cor.forms[cor_id]}
+            forms = forms or {base_word.lower()}
             word.dsl_zipf = lists.dsl_zipf(base_word, word.part_of_speech)
             word.subtitle_zipf = lists.subtitle_zipf(forms)
             word.wordfreq_zipf = lists.wordfreq_zipf(forms)
         found = sum(word.cor_id is not None for word in words)
         logger.info("%d of %d words found in COR or COR.EXT", found, len(words))
+        await session.execute(insert(WordForm), rows)
+        logger.info("%d forms saved", len(rows))
     await engine.dispose()
 
 
